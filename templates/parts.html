@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Parts - Warehouse Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #b10101 0%, #828282 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #000000, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .nav-links {
+            margin-top: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+        
+        .filters {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-size: 0.9em;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .parts-table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        .parts-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .parts-table th {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .parts-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e1e8ed;
+            font-size: 0.9em;
+        }
+        
+        .parts-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .parts-table tr:hover {
+            background: #e3f2fd;
+            transition: background 0.3s ease;
+        }
+        
+        .slot-badge {
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+            display: inline-block;
+        }
+        
+        .section-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.7em;
+            margin-left: 5px;
+            font-weight: 500;
+        }
+        
+        .category-badge {
+            background: #f39c12;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .dimensions {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            color: #555;
+        }
+        
+        .weight {
+            font-weight: 600;
+            color: #27ae60;
+        }
+        
+        .quantity {
+            font-weight: 600;
+            color: #8e44ad;
+        }
+        
+        .no-parts {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+        
+        .no-parts h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .no-parts p {
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+        
+        .add-part-btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .add-part-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .search-highlight {
+            background: yellow;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .parts-table th,
+            .parts-table td {
+                padding: 10px 8px;
+                font-size: 0.85em;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-links a {
+                display: block;
+                margin: 5px 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .parts-table {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 All Parts in Warehouse</h1>
+            <p>Complete inventory with locations and details</p>
+            <div class="nav-links">
+                <a href="/">🏠 Back to Home</a>
+                <a href="/parts">🔄 Refresh</a>
+            </div>
+        </div>
+        
+        <div class="content">
+            {% if parts %}
+            <!-- Statistics Cards -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">{{ parts|length }}</div>
+                    <div class="stat-label">Total Parts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ parts|map(attribute="quantity")|sum }}</div>
+                    <div class="stat-label">Total Quantity</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ parts|map(attribute="category")|unique|list|length }}</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">6</div>
+                    <div class="stat-label">Warehouse Sections</div>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Search Parts:</label>
+                    <input type="text" id="searchParts" placeholder="Type to search..." onkeyup="filterTable()">
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Category:</label>
+                    <select id="categoryFilter" onchange="filterTable()">
+                        <option value="">All Categories</option>
+                        {% for category in parts|map(attribute="category")|unique|list|sort %}
+                        <option value="{{ category }}">{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Section:</label>
+                    <select id="sectionFilter" onchange="filterTable()">
+                        <option value="">All Sections</option>
+                        {% for section in parts|map(attribute="slot.section")|unique|list|sort %}
+                        <option value="{{ section }}">{{ section }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Parts Table -->
+            <div class="parts-table-container">
+                <table class="parts-table" id="partsTable">
+                    <thead>
+                        <tr>
+                            <th>Part Number</th>
+                            <th>Category</th>
+                            <th>Dimensions (L×W×H)</th>
+                            <th>Weight</th>
+                            <th>Quantity</th>
+                            <th>Location</th>
+                            <th>Added Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for part in parts %}
+                        <tr data-category="{{ part.category }}" data-section="{{ part.slot.section }}" data-part-number="{{ part.part_number|lower }}">
+                            <td>
+                                <strong>{{ part.part_number }}</strong>
+                            </td>
+                            <td>
+                                <span class="category-badge">{{ part.category }}</span>
+                            </td>
+                            <td>
+                                <span class="dimensions">{{ "%.1f"|format(part.length) }}×{{ "%.1f"|format(part.width) }}×{{ "%.1f"|format(part.height) }} mm</span>
+                            </td>
+                            <td>
+                                <span class="weight">{{ "%.1f"|format(part.weight) }} g</span>
+                            </td>
+                            <td>
+                                <span class="quantity">{{ part.quantity }}</span>
+                            </td>
+                            <td>
+                                <span class="slot-badge">{{ part.slot.slot_number }}</span>
+                                <span class="section-badge">{{ part.slot.section }}</span>
+                            </td>
+                            <td>
+                                {{ part.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% else %}
+            <div class="no-parts">
+                <h2>📦 No Parts Found</h2>
+                <p>The warehouse is currently empty. Add some parts to get started!</p>
+                <a href="/" class="add-part-btn">Add First Part</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function filterTable() {
+            const searchTerm = document.getElementById('searchParts').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const sectionFilter = document.getElementById('sectionFilter').value;
+            const table = document.getElementById('partsTable');
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                const partNumber = row.getAttribute('data-part-number');
+                const category = row.getAttribute('data-category');
+                const section = row.getAttribute('data-section');
+                
+                let showRow = true;
+
+                // Search filter
+                if (searchTerm && !partNumber.includes(searchTerm)) {
+                    showRow = false;
+                }
+
+                // Category filter
+                if (categoryFilter && category !== categoryFilter) {
+                    showRow = false;
+                }
+
+                // Section filter
+                if (sectionFilter && section !== sectionFilter) {
+                    showRow = false;
+                }
+
+                row.style.display = showRow ? '' : 'none';
+            }
+        }
+
+        // Add some animation on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.stat-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'all 0.5s ease';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

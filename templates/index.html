@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Therm-X Warehouse Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d64040 0%, #484545 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #000000, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .form-section, .info-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            margin-top: 10px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .recent-parts, .search-section {
+            margin-bottom: 25px;
+        }
+        
+        .parts-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+        }
+        
+        .part-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e1e8ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .part-item:last-child {
+            border-bottom: none;
+        }
+        
+        .part-item:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .part-item-left {
+            flex: 1;
+        }
+        
+        .serial-number {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            margin-right: 8px;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .part-number {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 3px;
+        }
+        
+        .location-highlight {
+            background: #fff3cd;
+            color: #856404;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .slot-info {
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+        
+        .found-part {
+            background: #e8f5e8;
+            border: 2px solid #28a745;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .found-part h3 {
+            color: #155724;
+            margin-bottom: 15px;
+        }
+        
+        .part-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .detail-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-form input {
+            flex: 1;
+        }
+        
+        .search-form button {
+            width: auto;
+            padding: 12px 20px;
+        }
+        
+        .all-parts-dropdown {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .debug-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .part-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 Therm-X Warehouse Management System</h1>
+            <p>Smart Part Storage with Automatic Slot Assignment</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Add Part Form -->
+            <div class="form-section">
+                <h2 class="section-title">📦 Add New Part</h2>
+                
+                {% if request.query_params.get('success') or success_message %}
+                <div class="alert alert-success">
+                    ✅ Part added successfully and assigned to warehouse slot!
+                </div>
+                {% endif %}
+                
+                {% if error %}
+                <div class="alert alert-danger">
+                    ❌ {{ error }}
+                </div>
+                {% endif %}
+                
+                <form method="post" action="/add-part">
+                    <div class="form-group">
+                        <label for="part_number">Part Number *</label>
+                        <input type="text" id="part_number" name="part_number" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="length">Length (mm) *</label>
+                            <input type="number" step="0.01" id="length" name="length" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="width">Width (mm) *</label>
+                            <input type="number" step="0.01" id="width" name="width" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="height">Height (mm) *</label>
+                            <input type="number" step="0.01" id="height" name="height" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="weight">Weight (g) *</label>
+                            <input type="number" step="0.01" id="weight" name="weight" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Tools">Tools</option>
+                            <option value="Raw Materials">Raw Materials</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quantity">Quantity *</label>
+                        <input type="number" id="quantity" name="quantity" min="1" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">Add Part to Warehouse</button>
+                </form>
+                
+                <a href="/parts" class="btn btn-secondary">View All Parts</a>
+            </div>
+            
+            <!-- Information Section -->
+            <div class="info-section">
+                <!-- Search Section -->
+                <div class="search-section">
+                    <h3 class="section-title">🔍 Find Part Location</h3>
+                    <form class="search-form" method="get" action="/search-part">
+                        <input type="text" name="part_number" placeholder="Enter part number..." required>
+                        <button type="submit" class="btn">Search</button>
+                    </form>
+                    
+                    {% if found_part %}
+                    <div class="found-part">
+                        <h3>📍 Part Found!</h3>
+                        <div class="part-details">
+                            <div class="detail-item">
+                                <strong>Part Number:</strong><br>{{ found_part.part_number }}
+                            </div>
+                            <div class="detail-item">
+                                <strong>📍 Location:</strong><br>
+                                <span class="location-highlight">{{ found_part.slot.slot_number }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Section:</strong><br>{{ found_part.slot.section }}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Category:</strong><br>{{ found_part.category }}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Dimensions:</strong><br>{{ found_part.length }}×{{ found_part.width }}×{{ found_part.height }} mm
+                            </div>
+                            <div class="detail-item">
+                                <strong>Quantity:</strong><br>{{ found_part.quantity }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Recently Added Parts -->
+                <div class="recent-parts">
+                    <h3 class="section-title">🆕 Recently Added</h3>
+                    {% if recent_parts %}
+                    <div class="parts-list">
+                        {% for part in recent_parts %}
+                        <div class="part-item">
+                            <div class="part-item-left">
+                                <span class="serial-number">{{ loop.index }}</span>
+                                <div class="part-number">{{ part.part_number }}</div>
+                                <small>{{ part.category }} • Qty: {{ part.quantity }}</small>
+                                <div style="margin-top: 5px;">
+                                    <small>📍 Location: <span class="location-highlight">{{ part.slot.slot_number }}</span></small>
+                                </div>
+                            </div>
+                            <div class="slot-info">{{ part.slot.section }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p>No parts added yet.</p>
+                    {% endif %}
+                </div>
+                
+                <!-- All Parts Dropdown -->
+                <div class="all-parts">
+                    <h3 class="section-title">📋 All Parts</h3>
+                    
+                    <!-- Debug information -->
+                    <div class="debug-info">
+                        📊 Total parts in warehouse: <strong>{{ all_parts|length }}</strong>
+                        {% if all_parts %}
+                        | Categories: <strong>{{ all_parts|map(attribute="category")|unique|list|length }}</strong>
+                        {% endif %}
+                    </div>
+                    
+                    {% if all_parts %}
+                    <select id="allPartsDropdown" class="all-parts-dropdown" onchange="showPartDetails(this.value)">
+                        <option value="">Select a part to view details... ({{ all_parts|length }} parts available)</option>
+                        {% for part in all_parts %}
+                        <option value="{{ part.id }}" 
+                                data-part-number="{{ part.part_number }}"
+                                data-slot="{{ part.slot.slot_number }}"
+                                data-section="{{ part.slot.section }}"
+                                data-category="{{ part.category }}"
+                                data-dimensions="{{ part.length }}×{{ part.width }}×{{ part.height }}"
+                                data-weight="{{ part.weight }}"
+                                data-quantity="{{ part.quantity }}"
+                                data-created="{{ part.created_at.strftime('%Y-%m-%d %H:%M') }}">
+                            #{{ loop.index }} - {{ part.part_number }} (📍{{ part.slot.slot_number }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    
+                    <div id="selectedPartDetails" style="display: none; margin-top: 15px; padding: 15px; background: white; border-radius: 8px; border: 1px solid #e1e8ed;">
+                        <h4 style="margin-bottom: 10px; color: #2c3e50;">📋 Part Details</h4>
+                        <div id="partDetailsContent"></div>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 20px; color: #666;">
+                        <p>📦 No parts found in warehouse.</p>
+                        <p><a href="/" style="color: #3498db;">Add your first part</a></p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showPartDetails(partId) {
+            const dropdown = document.getElementById('allPartsDropdown');
+            const detailsDiv = document.getElementById('selectedPartDetails');
+            const contentDiv = document.getElementById('partDetailsContent');
+            
+            if (!partId) {
+                detailsDiv.style.display = 'none';
+                return;
+            }
+            
+            const selectedOption = dropdown.querySelector(`option[value="${partId}"]`);
+            if (selectedOption) {
+                const details = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div><strong>Part Number:</strong><br>${selectedOption.dataset.partNumber}</div>
+                        <div><strong>📍 Location:</strong><br><span class="location-highlight">${selectedOption.dataset.slot}</span></div>
+                        <div><strong>Section:</strong><br><span style="background: #e74c3c; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8em;">${selectedOption.dataset.section}</span></div>
+                        <div><strong>Category:</strong><br><span style="background: #f39c12; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8em;">${selectedOption.dataset.category}</span></div>
+                        <div><strong>Dimensions:</strong><br>${selectedOption.dataset.dimensions} mm</div>
+                        <div><strong>Weight:</strong><br>${selectedOption.dataset.weight} g</div>
+                        <div><strong>Quantity:</strong><br>${selectedOption.dataset.quantity}</div>
+                        <div><strong>Added:</strong><br>${selectedOption.dataset.created}</div>
+                    </div>
+                `;
+                contentDiv.innerHTML = details;
+                detailsDiv.style.display = 'block';
+            }
+        }
+        
+        // Auto-refresh page on successful part addition
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('success')) {
+                // Remove success parameter from URL after 3 seconds
+                setTimeout(() => {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
